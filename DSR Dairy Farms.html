@@ -1,0 +1,1136 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DSR Dairy Farms</title>
+<meta name="claude:search" content="DSR Dairy Farms online milk and dairy ordering web app. Customers register, pick milk, curd, paneer, ghee and other products with live prices and quantities, pre-order for the next morning, and pay by UPI apps such as PhonePe and Google Pay or cash on delivery. The owner panel sets prices, manages products and keeps a daily delivery register. Blue and white dairy shop look with an animated milk-drop logo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky brand bar, single fluid column of views (shop, cart, orders, account, owner), cards only for items and forms */
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --surface-2:#EAF1FA; --ink:#0D2846; --muted:#4B5E74; --line:#D7E1EC;
+  --accent:#1C5DCC; --accent-ink:#FFFFFF; --accent-soft:#E3EDFC; --accent-text:#164AA6;
+  --butter:#F3C14B; --butter-ink:#0D2846;
+  --good:#1E7B4C; --good-soft:#E2F3E9; --warn:#8A5A00; --warn-soft:#FDF1D2; --bad:#B42318; --bad-soft:#FDE7E5;
+  --splash-bg:#123E8C; --splash-fg:#FFFFFF; --splash-soft:#8FB4F2;
+  --shadow:0 10px 30px rgba(13,40,70,.10);
+  --font-display:"Outfit", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1624; --surface:#122236; --surface-2:#1A2E46; --ink:#E7EEF7; --muted:#A3B3C6; --line:#263B53;
+  --accent:#5B93F0; --accent-ink:#06121F; --accent-soft:#1B3355; --accent-text:#A8C7FB;
+  --butter:#F3C14B; --butter-ink:#0D2846;
+  --good:#6FD39C; --good-soft:#123826; --warn:#F2C46B; --warn-soft:#3A2D10; --bad:#FF8A80; --bad-soft:#3D1A18;
+  --splash-bg:#0E2C63; --splash-fg:#FFFFFF; --splash-soft:#7FA6EA;
+  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0B1624; --surface:#122236; --surface-2:#1A2E46; --ink:#E7EEF7; --muted:#A3B3C6; --line:#263B53;
+  --accent:#5B93F0; --accent-ink:#06121F; --accent-soft:#1B3355; --accent-text:#A8C7FB;
+  --butter:#F3C14B; --butter-ink:#0D2846;
+  --good:#6FD39C; --good-soft:#123826; --warn:#F2C46B; --warn-soft:#3A2D10; --bad:#FF8A80; --bad-soft:#3D1A18;
+  --splash-bg:#0E2C63; --splash-fg:#FFFFFF; --splash-soft:#7FA6EA;
+  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.15}
+a{color:var(--accent-text)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;background:var(--splash-bg);color:var(--splash-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s ease, visibility .5s;cursor:pointer}
+#splash.gone{opacity:0;visibility:hidden}
+#splash{background:radial-gradient(circle at 50% 40%, #1E57BE 0%, var(--splash-bg) 70%)}
+#splash svg{width:min(260px,62vw);height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(0,0,0,.35))}
+.sp-disk{opacity:0;animation:pop .6s cubic-bezier(.3,1.4,.5,1) both;transform-origin:120px 120px}
+.sp-outer{stroke-dasharray:704;stroke-dashoffset:704;animation:draw 1.1s ease-out .2s forwards;transform:rotate(-90deg);transform-origin:120px 120px}
+.sp-inner{opacity:0;animation:fade .5s ease .6s both}
+.sp-ringtext{opacity:0;animation:spinin 1s ease-out 1.1s both;transform-origin:120px 120px}
+.sp-sky{opacity:0;animation:fade .5s ease .5s both}
+.sp-sun{opacity:0;animation:sunrise 1.2s ease-out .7s both}
+.sp-hill{opacity:0;animation:rise .6s ease .8s both}
+.sp-hill.h2{animation-delay:.95s}
+.sp-drop{animation:drop 1s cubic-bezier(.5,0,.4,1.3) .45s both;transform-origin:112px 140px}
+.sp-ring{fill:none;stroke:#FFFFFF;stroke-width:2;opacity:0;transform-origin:112px 170px;animation:ring 1.2s ease-out 1.25s both}
+.sp-bar{width:140px;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;opacity:0;animation:fade .4s ease 1.6s both}
+.sp-bar span{display:block;height:100%;width:100%;background:#F3C14B;transform-origin:left;transform:scaleX(0);animation:load 1.3s ease-in-out 1.7s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes sunrise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes load{to{transform:scaleX(1)}}
+.sp-ring.r2{animation-delay:1.35s}
+.sp-text{opacity:0;animation:fade .5s ease 1.3s both}
+.sp-name{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,6vw,40px);letter-spacing:.01em;opacity:0;animation:rise .6s ease 1.5s both}
+.sp-tag{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--splash-soft);opacity:0;animation:rise .6s ease 1.7s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spinin{from{opacity:0;transform:rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes drop{0%{transform:translateY(-120px) scale(.7,1.2);opacity:0}60%{opacity:1}80%{transform:translateY(4px) scale(1.08,.92)}100%{transform:none;opacity:1}}
+@keyframes ring{0%{opacity:.9;transform:scale(.3,.15)}100%{opacity:0;transform:scale(1.6,.5)}}
+@keyframes fade{to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.sp-drop,.sp-ring,.sp-text,.sp-name,.sp-tag,.sp-outer,.sp-inner,.sp-ringtext,.sp-hill,.sp-disk,.sp-sky,.sp-sun,.sp-bar,.sp-bar span{animation:none;opacity:1;stroke-dashoffset:0;transform:none}.sp-ring{opacity:0}}
+
+/* Product pictures and order tracker */
+.tile{position:relative;height:160px;padding:0;overflow:hidden;display:block}
+.tile .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .illus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 0 6px}
+.tile .illus svg{height:100%;width:auto;max-width:100%}
+.tile .cat{position:absolute;top:10px;left:10px;background:var(--surface);color:var(--ink);padding:3px 9px;border-radius:999px}
+.tile .unit-badge{position:absolute;right:10px;bottom:10px;background:var(--surface);color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:15px;padding:3px 10px;border-radius:999px;box-shadow:var(--shadow)}
+.li-tile{position:relative;overflow:hidden}
+.li-tile .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.li-tile svg{height:100%;width:auto}
+.thumb{width:56px;height:56px;border-radius:10px;overflow:hidden;position:relative;flex:none;background:var(--surface-2)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb svg{width:100%;height:100%}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:4px}
+.track .step{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;min-width:0}
+.track .step::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:4px;background:var(--line)}
+.track .step:first-child::before{display:none}
+.track .step.done::before{background:var(--accent)}
+.track .dotc{width:32px;height:32px;border-radius:50%;background:var(--surface);border:3px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.track .dotc svg{width:16px;height:16px}
+.track .step.done .dotc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.track .step.current .dotc{box-shadow:0 0 0 6px var(--accent-soft)}
+.track .lbl{font-size:12px;font-weight:600;line-height:1.25}
+.track .time{font-size:11px;color:var(--muted)}
+.track-card{border:2px solid var(--accent);}
+.track-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.track-now{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--accent-text)}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:14px;min-width:0}
+legend{font-family:var(--font-display);font-size:17px;font-weight:700;padding:0;margin-bottom:4px}
+.req{color:var(--bad)}
+
+/* Header */
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font-family:var(--font-display);font-size:20px;font-weight:700;display:block;line-height:1.1}
+.brand span{font-size:12px;color:var(--muted)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+nav.tabs button{background:none;border:0;border-radius:10px;padding:0 12px;min-height:44px;font-weight:600;font-size:14px;color:var(--muted)}
+nav.tabs button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text)}
+.cartbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px}
+.badge{background:var(--butter);color:var(--butter-ink);border-radius:999px;min-width:22px;height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+main{padding-block:28px 72px}
+.view-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:20px}
+.view-head h1{font-size:clamp(28px,4vw,40px)}
+.view-head p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+
+.hero{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:24px}
+.hero h1{font-size:clamp(26px,3.6vw,38px)}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tile{height:112px;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface-2)}
+.tile .cat{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile .unit{font-family:var(--font-display);font-size:32px;font-weight:700;line-height:1}
+.card h3{font-size:17px;font-family:var(--font-body);font-weight:600}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.price{font-weight:700;font-size:18px}
+.price small{font-weight:500;font-size:12px;color:var(--muted)}
+.soldout{font-size:13px;font-weight:600;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:6px 10px}
+
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:var(--accent-soft);color:var(--accent-text)}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.big{min-height:52px;font-size:16px;border-radius:14px;width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stepper{display:inline-flex;align-items:center;background:var(--accent);color:var(--accent-ink);border-radius:12px}
+.stepper button{width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;font-weight:700;line-height:1}
+.stepper span{min-width:22px;text-align:center;font-weight:700}
+.stepper.light{background:var(--surface-2);color:var(--ink)}
+
+.two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.two > .main-col{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.two > .side-col{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h2{font-size:20px}
+.line-item{display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid var(--line)}
+.line-item:last-child{border-bottom:0}
+.line-item .li-tile{width:52px;height:52px;flex:none;border-radius:12px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:13px;text-align:center;line-height:1.1;padding:4px}
+.line-item .li-main{flex:1;min-width:0}
+.line-item .li-main b{display:block;font-weight:600}
+.sumrow{display:flex;justify-content:space-between;gap:12px}
+.sumrow.total{font-size:19px;font-weight:700;border-top:1px solid var(--line);padding-top:12px}
+
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface);font-weight:400;font-size:15px;width:100%}
+.field textarea{padding:10px 12px;min-height:80px;resize:vertical}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;width:100%}
+.opt[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt .dot{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.opt[aria-checked="true"] .dot{border-color:var(--accent)}
+.opt[aria-checked="true"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.opt b{display:block}
+.opt .sub{font-size:13px;color:var(--muted)}
+.upi-logos{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.upi-logos span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--ink)}
+
+.status{display:inline-flex;align-items:center;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.st-good{background:var(--good-soft);color:var(--good)}
+.st-warn{background:var(--warn-soft);color:var(--warn)}
+.st-bad{background:var(--bad-soft);color:var(--bad)}
+.st-info{background:var(--accent-soft);color:var(--accent-text)}
+
+.note{border-radius:14px;padding:12px 14px;font-size:14px;background:var(--warn-soft);color:var(--warn)}
+.note.info{background:var(--accent-soft);color:var(--accent-text)}
+.empty{text-align:center;padding:40px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:18px}
+.copyline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.copyline code{font-size:16px;font-weight:700;user-select:all;word-break:break-all;flex:1;min-width:0}
+.appbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface);width:100%;min-width:80px}
+.prep{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.prep div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.prep b{font-family:var(--font-display);font-size:26px;display:block}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:13px}
+</style>
+
+<div id="splash" role="img" aria-label="DSR Dairy Farms">
+  <svg viewBox="0 0 240 240" aria-hidden="true">
+    <defs>
+      <path id="ringTop" d="M28 120A92 92 0 0 1 212 120"></path>
+      <path id="ringBot" d="M36 120A84 84 0 0 0 204 120"></path>
+      <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE29A"></stop><stop offset=".5" stop-color="#E9B949"></stop><stop offset="1" stop-color="#C98E1C"></stop></linearGradient>
+      <radialGradient id="gDisk" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#2A6AD6"></stop><stop offset="1" stop-color="#0D2E6E"></stop></radialGradient>
+      <linearGradient id="gDrop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset="1" stop-color="#D8E6FA"></stop></linearGradient>
+      <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"></stop><stop offset="1" stop-color="#F6C25B"></stop></linearGradient>
+      <clipPath id="cInner"><circle cx="120" cy="120" r="72"></circle></clipPath>
+    </defs>
+    <circle cx="120" cy="120" r="112" fill="url(#gDisk)" class="sp-disk"></circle>
+    <circle class="sp-outer" cx="120" cy="120" r="112" fill="none" stroke="url(#gGold)" stroke-width="5"></circle>
+    <circle class="sp-inner" cx="120" cy="120" r="74" fill="none" stroke="url(#gGold)" stroke-width="2.5"></circle>
+    <g class="sp-ringtext" font-family="Outfit, sans-serif" font-weight="700" fill="url(#gGold)">
+      <text font-size="17" letter-spacing="4"><textPath href="#ringTop" startOffset="50%" text-anchor="middle">DSR DAIRY FARMS</textPath></text>
+      <text font-size="11" letter-spacing="3"><textPath href="#ringBot" startOffset="50%" text-anchor="middle">PURE · FRESH · DAILY</textPath></text>
+      <path d="M27 128l3-6 3 6-3 6z M207 128l3-6 3 6-3 6z"></path>
+    </g>
+    <g clip-path="url(#cInner)">
+      <rect x="40" y="40" width="160" height="160" fill="#BFD7F6" class="sp-sky"></rect>
+      <circle class="sp-sun" cx="160" cy="112" r="20" fill="url(#gSky)"></circle>
+      <path class="sp-hill" d="M40 158Q80 128 122 146T200 140V200H40Z" fill="#5DAE73"></path>
+      <path class="sp-hill h2" d="M40 172Q92 148 138 166T200 160V200H40Z" fill="#3E8F57"></path>
+      <path class="sp-hill h2" d="M58 168h18M64 162v12M150 176h14" stroke="#FFFFFF" stroke-width="2" opacity=".6"></path>
+    </g>
+    <ellipse class="sp-ring" cx="112" cy="170" rx="30" ry="6"></ellipse>
+    <ellipse class="sp-ring r2" cx="112" cy="170" rx="30" ry="6"></ellipse>
+    <g class="sp-drop">
+      <path d="M112 62C112 62 142 100 142 122A30 30 0 0 1 82 122C82 100 112 62 112 62Z" fill="url(#gDrop)" stroke="#0D2E6E" stroke-width="2.5"></path>
+      <path d="M95 118a17 17 0 0 0 9 17" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+      <text class="sp-text" x="112" y="131" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="700" font-size="20" fill="#0D2E6E">DSR</text>
+    </g>
+  </svg>
+  <div class="sp-name">DSR Dairy Farms</div>
+  <div class="sp-tag">Pure milk · from our farm to your door</div>
+  <div class="sp-bar" aria-hidden="true"><span></span></div>
+</div>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <button class="brand" type="button" data-go="shop" aria-label="DSR Dairy Farms home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#123E8C"></circle><circle cx="50" cy="50" r="45" fill="none" stroke="#E9B949" stroke-width="3"></circle><path d="M14 70Q34 58 52 66T88 64A40 40 0 0 1 14 70Z" fill="#4E9F67"></path><path d="M48 16C48 16 68 41 68 56A20 20 0 0 1 28 56C28 41 48 16 48 16Z" fill="#FFFFFF"></path><text x="48" y="63" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="700" font-size="14" fill="#123E8C">DSR</text></svg>
+      <span><b>DSR Dairy Farms</b><span>Fresh milk, delivered every morning</span></span>
+    </button>
+    <nav class="tabs" aria-label="Main" id="tabs"></nav>
+    <button class="cartbtn" type="button" data-go="cart" id="cartBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path><circle cx="10" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle></svg>
+      Cart <span class="badge num" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="empty">Loading DSR Dairy Farms…</div>
+</main>
+
+<footer><div class="wrap">© DSR Dairy Farms · Orders placed before the cut-off time are delivered the next morning.</div></footer>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- splash ---------- */
+var splash = document.getElementById("splash");
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hideSplash(){ splash.classList.add("gone"); }
+splash.addEventListener("click", hideSplash);
+setTimeout(hideSplash, reduce ? 700 : 3300);
+
+/* ---------- helpers ---------- */
+function h(tag, props){
+  var el = document.createElement(tag);
+  props = props || {};
+  Object.keys(props).forEach(function(k){
+    var v = props[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.indexOf("on") === 0 && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "value") el.value = v;
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, String(v));
+  });
+  for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c){
+  if (c === null || c === undefined || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function(x){ add(el, x); }); return; }
+  el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+}
+function rupees(n){
+  n = Number(n) || 0;
+  return "₹" + n.toLocaleString("en-IN", {minimumFractionDigits: 0, maximumFractionDigits: 2});
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function addDays(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function niceDate(s){
+  var p = String(s || "").split("-"); if (p.length !== 3) return s || "";
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  var t = ymd(addDays(new Date(), 1)) === s ? "Tomorrow, " : (ymd(new Date()) === s ? "Today, " : "");
+  return t + d.toLocaleDateString("en-IN", {weekday: "short", day: "numeric", month: "short"});
+}
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 3200);
+}
+function safeGet(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+function safeSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function orderId(){
+  var d = new Date();
+  return "DSR" + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+function copyText(text){
+  try {
+    navigator.clipboard.writeText(text).then(function(){ toast("Copied " + text); }, function(){ toast("Select the text and copy it"); });
+  } catch(e){ toast("Select the text and copy it"); }
+}
+var SLOTS = ["5–6 AM", "6–7 AM", "7–8 AM", "8–9 AM"];
+var TINTS = {"Milk":"#E3EDFC","Curd":"#E6F2DF","Paneer":"#FAEEDB","Ghee":"#FBE7B5","Butter":"#FFF2C9","Buttermilk":"#DDF1EC","Sweets":"#F8E1E6","Other":"#ECEFF3"};
+var DARKTINTS = {"Milk":"#1B3355","Curd":"#1E3524","Paneer":"#3A2D18","Ghee":"#3D3110","Butter":"#3A3416","Buttermilk":"#163633","Sweets":"#3A1F27","Other":"#243246"};
+function isDark(){
+  var r = document.documentElement.getAttribute("data-theme");
+  if (r === "dark") return true; if (r === "light") return false;
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function tint(cat){ return (isDark() ? DARKTINTS : TINTS)[cat] || (isDark() ? DARKTINTS.Other : TINTS.Other); }
+
+/* Product illustrations (fixed artwork, our own markup) */
+var SH = '<ellipse cx="60" cy="113" rx="34" ry="5" fill="#0D2846" opacity=".14"/>';
+var ILLUS = {
+  Milk: '<svg viewBox="0 0 120 120">' + SH +
+    '<defs><linearGradient id="iMk" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#F3F6FA"/><stop offset="1" stop-color="#CCD8E6"/></linearGradient></defs>' +
+    '<path d="M49 16h22v11c0 6 13 12 13 27v50a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8V54c0-15 13-21 13-27z" fill="url(#iMk)" stroke="#AFC0D4" stroke-width="1.5"/>' +
+    '<rect x="46" y="7" width="28" height="12" rx="3" fill="#1C5DCC"/><rect x="46" y="15" width="28" height="3" fill="#123E8C"/>' +
+    '<rect x="36" y="62" width="48" height="30" fill="#1C5DCC"/><path d="M36 86q12-6 24 0t24 0v6H36z" fill="#4E9F67"/>' +
+    '<text x="60" y="79" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="13" fill="#fff">DSR</text>' +
+    '<path d="M43 56c0-9 7-15 9-20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M78 98v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>',
+  Curd: '<svg viewBox="0 0 120 120">' + SH +
+    '<defs><linearGradient id="iCl" x1="0" x2="1"><stop offset="0" stop-color="#C77447"/><stop offset=".55" stop-color="#B0602F"/><stop offset="1" stop-color="#8E4A22"/></linearGradient></defs>' +
+    '<path d="M24 42h72l-9 62a9 9 0 0 1-9 8H42a9 9 0 0 1-9-8z" fill="url(#iCl)"/>' +
+    '<path d="M26 54h68" stroke="#7F421E" stroke-width="2" opacity=".5"/><path d="M38 62l5 40" stroke="#E2A27C" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
+    '<ellipse cx="60" cy="42" rx="36" ry="10" fill="#D48A5E"/><ellipse cx="60" cy="42" rx="31" ry="7.5" fill="#FDFBF5"/>' +
+    '<path d="M42 41c7-4 15 3 24-1s10 2 14 0" stroke="#E8E0CF" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  Paneer: '<svg viewBox="0 0 120 120">' + SH +
+    '<path d="M14 98h92" stroke="#B88B4A" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M18 60l22-13h48L66 60z" fill="#FFFDF5"/><path d="M18 60h48v36H18z" fill="#F3E9D2"/><path d="M66 60l22-13v36L66 96z" fill="#DCCBA8"/>' +
+    '<g fill="#E3D4B4"><circle cx="28" cy="72" r="1.8"/><circle cx="44" cy="80" r="1.6"/><circle cx="56" cy="70" r="1.8"/><circle cx="34" cy="88" r="1.5"/><circle cx="58" cy="88" r="1.6"/></g>' +
+    '<path d="M70 40l10-6h16l-10 6z" fill="#FFFDF5"/><path d="M70 40h16v14H70z" fill="#F3E9D2"/><path d="M86 40l10-6v14l-10 6z" fill="#DCCBA8"/>' +
+    '<path d="M88 26c6-6 14-4 16 0-6 5-12 5-16 0z" fill="#4E9F67"/><path d="M88 26c5 0 10 0 16 0" stroke="#2F7446" stroke-width="1"/></svg>',
+  Ghee: '<svg viewBox="0 0 120 120">' + SH +
+    '<defs><linearGradient id="iGh" x1="0" x2="1"><stop offset="0" stop-color="#FBDF86"/><stop offset=".55" stop-color="#EDB83A"/><stop offset="1" stop-color="#C98E1C"/></linearGradient></defs>' +
+    '<rect x="32" y="14" width="56" height="16" rx="4" fill="#1C5DCC"/><path d="M36 18v8M44 18v8M52 18v8M60 18v8M68 18v8M76 18v8M84 18v8" stroke="#123E8C" stroke-width="2"/>' +
+    '<rect x="36" y="30" width="48" height="6" fill="#E8D8A8"/>' +
+    '<path d="M32 36h56a6 6 0 0 1 6 6v60a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10V42a6 6 0 0 1 6-6z" fill="url(#iGh)"/>' +
+    '<rect x="33" y="58" width="54" height="30" rx="5" fill="#FFF8E4"/>' +
+    '<text x="60" y="72" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="9" fill="#123E8C">DSR</text>' +
+    '<text x="60" y="83" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="10" fill="#8A5A00">DESI GHEE</text>' +
+    '<path d="M32 46v40" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>',
+  Butter: '<svg viewBox="0 0 120 120">' + SH +
+    '<ellipse cx="60" cy="96" rx="48" ry="12" fill="#FFFFFF" stroke="#C9D4E2" stroke-width="2"/><ellipse cx="60" cy="94" rx="38" ry="8" fill="#EEF2F7"/>' +
+    '<path d="M26 66l24-14h44L70 66z" fill="#FFE98F"/><path d="M26 66h44v24H26z" fill="#F8D55A"/><path d="M70 66l24-14v24L70 90z" fill="#E6B93A"/>' +
+    '<path d="M44 56c4-7 14-7 16 0" stroke="#FFF6C8" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M30 72h36" stroke="#FFF1A8" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  Buttermilk: '<svg viewBox="0 0 120 120">' + SH +
+    '<path d="M36 18h48l-7 88a7 7 0 0 1-7 6H50a7 7 0 0 1-7-6z" fill="#FFFFFF" fill-opacity=".55" stroke="#AFC0D4" stroke-width="2"/>' +
+    '<path d="M39.5 40h41l-5.5 64a5 5 0 0 1-5 5H50a5 5 0 0 1-5-5z" fill="#F2F6E9"/>' +
+    '<g fill="#7FB069"><circle cx="52" cy="60" r="1.3"/><circle cx="64" cy="70" r="1.3"/><circle cx="58" cy="84" r="1.2"/><circle cx="68" cy="94" r="1.2"/><circle cx="50" cy="96" r="1.1"/></g>' +
+    '<path d="M64 40c2-10 12-14 20-12-2 9-10 14-20 12z" fill="#4E9F67"/><path d="M64 40c4-5 10-9 18-11" stroke="#2F7446" stroke-width="1.2" fill="none"/>' +
+    '<path d="M56 40c-6-8-14-8-18-4 4 6 12 7 18 4z" fill="#5DAE73"/>' +
+    '<path d="M42 26l2 70" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>',
+  Sweets: '<svg viewBox="0 0 120 120">' + SH +
+    '<ellipse cx="60" cy="94" rx="50" ry="13" fill="#FFFFFF" stroke="#C9D4E2" stroke-width="2"/>' +
+    '<g><circle cx="40" cy="80" r="14" fill="#E2B56E"/><circle cx="80" cy="80" r="14" fill="#E2B56E"/><circle cx="60" cy="68" r="14" fill="#EAC07C"/>' +
+    '<circle cx="40" cy="78" r="3" fill="#B7832F"/><circle cx="80" cy="78" r="3" fill="#B7832F"/><circle cx="60" cy="66" r="3" fill="#B7832F"/>' +
+    '<path d="M54 60a8 8 0 0 1 6-3" stroke="#F6DCAA" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>' +
+    '<g fill="#4E9F67"><path d="M57 60l2-4 2 4z"/></g></svg>',
+  Other: '<svg viewBox="0 0 120 120">' + SH +
+    '<path d="M60 14C60 14 88 50 88 72A28 28 0 0 1 32 72C32 50 60 14 60 14Z" fill="#FFFFFF" stroke="#1C5DCC" stroke-width="3"/>' +
+    '<text x="60" y="80" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="16" fill="#123E8C">DSR</text></svg>'
+};
+function stripId(p){ var o = Object.assign({}, p); delete o.id; return o; }
+function validAsset(id){ return typeof id === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(id); }
+function pictureInto(box, p, alt){
+  if (p && validAsset(p.image)) {
+    box.append(h("img", {class: "photo", src: "/_blob/" + p.image, alt: alt ? p.name : "", loading: "lazy"}));
+  } else {
+    var d = h("div", {class: "illus", "aria-hidden": "true"});
+    d.innerHTML = ILLUS[(p && p.category) || "Other"] || ILLUS.Other;
+    box.append(d);
+  }
+  return box;
+}
+function productTile(p){
+  var box = h("div", {class: "tile", style: "background:" + tint(p.category)});
+  pictureInto(box, p, true);
+  box.append(h("span", {class: "cat", text: p.category || "Other"}), h("span", {class: "unit-badge", text: p.unit || ""}));
+  return box;
+}
+function smallPic(p, fallbackCat){
+  var box = h("div", {class: "li-tile", style: "background:" + tint((p && p.category) || fallbackCat)});
+  pictureInto(box, p || {category: fallbackCat}, false);
+  return box;
+}
+
+/* Order tracker */
+var STEPS = [["placed", "Order placed"], ["confirmed", "Confirmed"], ["packed", "Packed"], ["out", "Out for delivery"], ["delivered", "Delivered"]];
+var STEP_ICONS = {
+  placed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg>',
+  confirmed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  packed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+  delivered: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>'
+};
+function stepIndex(s){ for (var i = 0; i < STEPS.length; i++) if (STEPS[i][0] === s) return i; return 0; }
+function stepLabel(s){ if (s === "cancelled") return "Cancelled"; return STEPS[stepIndex(s)][1]; }
+function timeOf(iso){
+  if (!iso) return "";
+  var d = new Date(iso); if (isNaN(d)) return "";
+  return d.toLocaleString("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
+}
+function tracker(o){
+  var idx = stepIndex(o.status);
+  var times = o.statusTimes || {};
+  if (!times.placed && o.createdAt) times = Object.assign({placed: o.createdAt}, times);
+  return h("ol", {class: "track", "aria-label": "Order progress", style: "list-style:none;padding:0;margin:0"}, STEPS.map(function(s, i){
+    var dot = h("span", {class: "dotc", "aria-hidden": "true"}); dot.innerHTML = STEP_ICONS[s[0]];
+    return h("li", {class: "step" + (i <= idx ? " done" : "") + (i === idx ? " current" : ""), "aria-current": i === idx ? "step" : null},
+      dot, h("span", {class: "lbl", text: s[1]}), times[s[0]] && i <= idx ? h("span", {class: "time", text: timeOf(times[s[0]])}) : null);
+  }));
+}
+function isActive(o){ return o.status !== "delivered" && o.status !== "cancelled"; }
+function trackCard(o, compact){
+  return h("section", {class: "panel track-card"},
+    h("div", {class: "track-head"},
+      h("div", {}, h("div", {class: "small muted", text: "Order " + o.id + " · " + niceDate(o.deliveryDate) + ", " + o.slot}), h("div", {class: "track-now", text: stepLabel(o.status)})),
+      payStatus(o)),
+    tracker(o),
+    compact ? h("div", {}, h("button", {class: "btn ghost", type: "button", onClick: function(){ go("orders"); }}, "Order details")) : null);
+}
+
+/* ---------- state ---------- */
+var S = {
+  view: "shop",
+  db: null, user: null, assets: null, uid: null, isAdmin: false, ready: false, dbMissing: false,
+  products: [], productsLoaded: false,
+  settings: {},
+  profile: null, profileLoaded: false,
+  orders: [],
+  cart: safeGet("dsr-cart") || {},
+  cat: "All",
+  deliveryDate: null, slot: (safeGet("dsr-slot") || "6–7 AM"),
+  pay: "upi",
+  payOrder: null,
+  placing: false,
+  adminTab: "register", regDate: null, register: null, regLoading: false, customers: null,
+  confirmDelete: null, confirmCancel: null
+};
+function saveCart(){ safeSet("dsr-cart", S.cart); }
+
+function cutoffPassed(){
+  var c = (S.settings.cutoff || "21:00").split(":");
+  var now = new Date();
+  return now.getHours() * 60 + now.getMinutes() >= (+c[0] || 0) * 60 + (+c[1] || 0);
+}
+function dateOptions(){
+  var first = cutoffPassed() ? 2 : 1;
+  var out = [];
+  for (var i = first; i < first + 4; i++) out.push(ymd(addDays(new Date(), i)));
+  return out;
+}
+function productById(id){ for (var i = 0; i < S.products.length; i++) if (S.products[i].id === id) return S.products[i]; return null; }
+function cartLines(){
+  var lines = [];
+  Object.keys(S.cart).forEach(function(id){
+    var p = productById(id); var q = S.cart[id];
+    if (!p || !q) return;
+    lines.push({productId: id, name: p.name, unit: p.unit, category: p.category || "Other", price: Number(p.price) || 0, qty: q, line: (Number(p.price) || 0) * q, available: p.available !== false});
+  });
+  return lines;
+}
+function totals(lines){
+  var sub = lines.reduce(function(a, l){ return a + l.line; }, 0);
+  var fee = Number(S.settings.deliveryFee) || 0;
+  var freeAbove = Number(S.settings.freeAbove) || 0;
+  if (sub === 0 || (freeAbove > 0 && sub >= freeAbove)) fee = 0;
+  return {sub: sub, fee: fee, total: sub + fee};
+}
+function cartCount(){ return Object.keys(S.cart).reduce(function(a, k){ return a + (productById(k) ? S.cart[k] : 0); }, 0); }
+function setQty(id, q){
+  if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
+  saveCart(); render();
+}
+
+/* ---------- navigation ---------- */
+function go(v){
+  S.view = v; S.confirmDelete = null; S.confirmCancel = null;
+  if (v === "admin" && S.adminTab === "register" && !S.register) loadRegister();
+  if (v === "admin" && S.adminTab === "customers" && !S.customers) loadCustomers();
+  render(); window.scrollTo(0, 0);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-go]");
+  if (b) go(b.getAttribute("data-go"));
+});
+
+function renderTabs(){
+  var tabs = document.getElementById("tabs"); tabs.textContent = "";
+  var items = [["shop", "Menu"],["orders", "My orders"], ["account", S.profile ? "My account" : "Register"]];
+  if (S.isAdmin) items.push(["admin", "Owner panel"]);
+  items.forEach(function(it){
+    tabs.append(h("button", {type: "button", "aria-current": S.view === it[0] ? "page" : null, onClick: function(){ go(it[0]); }, text: it[1]}));
+  });
+  document.getElementById("cartCount").textContent = cartCount();
+}
+
+/* ---------- views ---------- */
+function render(){
+  renderTabs();
+  var app = document.getElementById("app"); app.textContent = "";
+  if (S.dbMissing) {
+    app.append(h("div", {class: "note", style: "margin-bottom:16px"}, "Saving orders isn't available in this view. Open the app from its claude.ai link while signed in to order."));
+  }
+  var v = S.view;
+  if (v === "shop") app.append(viewShop());
+  else if (v === "cart") app.append(viewCart());
+  else if (v === "pay") app.append(viewPay());
+  else if (v === "orders") app.append(viewOrders());
+  else if (v === "account") app.append(viewAccount());
+  else if (v === "admin" && S.isAdmin) app.append(viewAdmin());
+  else app.append(viewShop());
+}
+
+function stepper(id, q, light){
+  return h("div", {class: "stepper" + (light ? " light" : "")},
+    h("button", {type: "button", "aria-label": "Remove one", onClick: function(){ setQty(id, q - 1); }, text: "−"}),
+    h("span", {class: "num", text: q}),
+    h("button", {type: "button", "aria-label": "Add one", onClick: function(){ setQty(id, q + 1); }, text: "+"}));
+}
+
+function viewShop(){
+  var root = h("div");
+  var name = S.profile && S.profile.name ? S.profile.name.split(" ")[0] : "";
+  var hero = h("section", {class: "hero"},
+    h("div", {style: "min-width:0;flex:1 1 360px"},
+      h("span", {class: "pill"}, "Pre-order for " + niceDate(dateOptions()[0])),
+      h("h1", {style: "margin-top:10px"}, name ? "Good to see you, " + name + "." : "Fresh dairy from DSR Dairy Farms."),
+      h("p", {}, "Choose your products and quantity. Orders placed before " + (S.settings.cutoff || "21:00") + " reach your door the next morning.")),
+    h("div", {style: "display:flex;flex-wrap:wrap;gap:10px"},
+      S.profile && S.profile.regular && Object.keys(S.profile.regular).length
+        ? h("button", {class: "btn primary", type: "button", onClick: addRegular}, "Add my regular order")
+        : h("button", {class: "btn soft", type: "button", onClick: function(){ go("account"); }}, S.profile ? "Set a regular order" : "Register to order"),
+      cartCount() ? h("button", {class: "btn ghost", type: "button", onClick: function(){ go("cart"); }}, "View cart · " + rupees(totals(cartLines()).total)) : null));
+  root.append(hero);
+  var active = S.orders.filter(isActive).sort(function(a, b){ return a.deliveryDate < b.deliveryDate ? -1 : a.deliveryDate > b.deliveryDate ? 1 : 0; })[0];
+  if (active) { var tc = trackCard(active, true); tc.style.marginBottom = "24px"; root.append(tc); }
+
+  if (!S.productsLoaded) { root.append(h("div", {class: "empty"}, "Loading products…")); return root; }
+  if (!S.products.length) {
+    root.append(h("div", {class: "empty"}, S.isAdmin ? "Your menu is empty. Add your items in Owner panel → My menu & prices." : "Products will appear here once DSR Dairy Farms adds them."));
+    return root;
+  }
+  var cats = ["All"];
+  S.products.forEach(function(p){ var c = p.category || "Other"; if (cats.indexOf(c) < 0) cats.push(c); });
+  if (cats.indexOf(S.cat) < 0) S.cat = "All";
+  root.append(h("div", {class: "chips", role: "group", "aria-label": "Categories"}, cats.map(function(c){
+    return h("button", {class: "chip", type: "button", "aria-pressed": S.cat === c ? "true" : "false", onClick: function(){ S.cat = c; render(); }, text: c});
+  })));
+  var grid = h("div", {class: "grid"});
+  S.products.filter(function(p){ return S.cat === "All" || (p.category || "Other") === S.cat; }).forEach(function(p){
+    var q = S.cart[p.id] || 0;
+    var avail = p.available !== false;
+    grid.append(h("article", {class: "card"},
+      productTile(p),
+      h("div", {}, h("h3", {text: p.name}), p.note ? h("div", {class: "small muted", text: p.note}) : null),
+      h("div", {class: "price-row"},
+        h("span", {class: "price num"}, rupees(p.price), h("small", {}, " / " + (p.unit || "pack"))),
+        !avail ? h("span", {class: "soldout"}, "Not available")
+          : q ? stepper(p.id, q)
+          : h("button", {class: "btn soft", type: "button", onClick: function(){ setQty(p.id, 1); }, "aria-label": "Add " + p.name}, "Add")),
+      q ? h("div", {class: "small muted num"}, q + " × " + rupees(p.price) + " = ", h("b", {style: "color:var(--ink)", text: rupees(q * (Number(p.price) || 0))})) : null));
+  });
+  root.append(grid);
+  return root;
+}
+
+function addRegular(){
+  var r = (S.profile && S.profile.regular) || {};
+  var n = 0;
+  Object.keys(r).forEach(function(id){ var p = productById(id); if (p && p.available !== false && r[id] > 0) { S.cart[id] = r[id]; n++; } });
+  saveCart();
+  toast(n ? "Regular order added to cart" : "Your regular items aren't available right now");
+  go("cart");
+}
+
+function viewCart(){
+  var root = h("div");
+  root.append(h("div", {class: "view-head"}, h("div", {}, h("h1", {}, "Your cart"), h("p", {}, "Check quantities, pick your delivery morning and how you'll pay."))));
+  var lines = cartLines();
+  if (!lines.length) {
+    root.append(h("div", {class: "empty"}, h("p", {style: "margin:0 0 12px"}, "Your cart is empty."), h("button", {class: "btn primary", type: "button", onClick: function(){ go("shop"); }}, "Shop products")));
+    return root;
+  }
+  var t = totals(lines);
+  var dates = dateOptions();
+  if (!S.deliveryDate || dates.indexOf(S.deliveryDate) < 0) S.deliveryDate = dates[0];
+
+  var itemsPanel = h("section", {class: "panel"}, h("h2", {}, "Items"));
+  lines.forEach(function(l){
+    itemsPanel.append(h("div", {class: "line-item"},
+      smallPic(productById(l.productId), l.category),
+      h("div", {class: "li-main"}, h("b", {text: l.name + " · " + l.unit}), h("span", {class: "small muted num"}, rupees(l.price) + " each"), !l.available ? h("div", {class: "small", style: "color:var(--bad)"}, "Not available, remove to continue") : null),
+      stepper(l.productId, l.qty, true),
+      h("b", {class: "num", style: "min-width:72px;text-align:right", text: rupees(l.line)})));
+  });
+
+  var when = h("section", {class: "panel"},
+    h("h2", {}, "Delivery morning"),
+    cutoffPassed() ? h("div", {class: "note info"}, "Today's cut-off (" + (S.settings.cutoff || "21:00") + ") has passed, so the earliest delivery is " + niceDate(dates[0]) + ".") : null,
+    h("div", {class: "chips", role: "group", "aria-label": "Delivery date", style: "margin:0"}, dates.map(function(d){
+      return h("button", {class: "chip", type: "button", "aria-pressed": S.deliveryDate === d ? "true" : "false", onClick: function(){ S.deliveryDate = d; render(); }, text: niceDate(d)});
+    })),
+    h("div", {class: "chips", role: "group", "aria-label": "Delivery slot", style: "margin:0"}, SLOTS.map(function(s){
+      return h("button", {class: "chip", type: "button", "aria-pressed": S.slot === s ? "true" : "false", onClick: function(){ S.slot = s; safeSet("dsr-slot", s); render(); }, text: s});
+    })));
+
+  function opt(id, title, sub, extra){
+    return h("button", {class: "opt", type: "button", role: "radio", "aria-checked": S.pay === id ? "true" : "false", onClick: function(){ S.pay = id; render(); }},
+      h("span", {class: "dot"}), h("span", {style: "min-width:0"}, h("b", {text: title}), h("span", {class: "sub", text: sub})), extra || null);
+  }
+  var payPanel = h("section", {class: "panel"},
+    h("h2", {}, "Payment"),
+    h("div", {class: "opts", role: "radiogroup", "aria-label": "Payment method"},
+      opt("upi", "UPI", "PhonePe, Google Pay, Paytm or any UPI app", h("span", {class: "upi-logos"}, h("span", {}, "PhonePe"), h("span", {}, "GPay"), h("span", {}, "Paytm"))),
+      opt("cod", "Cash on delivery", "Pay cash or UPI to the delivery person")));
+
+  var summary = h("aside", {class: "panel", "aria-label": "Order summary"},
+    h("h2", {}, "Bill"),
+    h("div", {class: "sumrow num"}, h("span", {class: "muted"}, "Items (" + lines.reduce(function(a, l){ return a + l.qty; }, 0) + ")"), h("span", {}, rupees(t.sub))),
+    h("div", {class: "sumrow num"}, h("span", {class: "muted"}, "Delivery fee"), h("span", {}, t.fee ? rupees(t.fee) : "Free")),
+    Number(S.settings.freeAbove) > 0 && t.fee ? h("div", {class: "small muted"}, "Free delivery on orders of " + rupees(S.settings.freeAbove) + " or more.") : null,
+    h("div", {class: "sumrow total num"}, h("span", {}, "Total"), h("span", {}, rupees(t.total))),
+    h("div", {class: "small muted"}, "Delivery: " + niceDate(S.deliveryDate) + ", " + S.slot),
+    !S.profile ? h("div", {class: "note info"}, "Register once with your address to place orders.") : null,
+    h("button", {class: "btn primary big", type: "button", disabled: S.placing || lines.some(function(l){ return !l.available; }) || S.dbMissing,
+      onClick: function(){ if (!S.profile) { toast("Please register first"); go("account"); return; } placeOrder(lines, t); }},
+      S.placing ? "Placing order…" : (S.profile ? (S.pay === "upi" ? "Place order & pay " + rupees(t.total) : "Place order · " + rupees(t.total)) : "Register to continue")));
+  if (S.profile) summary.append(h("div", {class: "small muted"}, "Delivering to " + S.profile.name + ", " + [S.profile.house, S.profile.building, S.profile.street, S.profile.area, S.profile.city].filter(Boolean).join(", ") + ". ", h("button", {type: "button", class: "btn ghost", style: "min-height:32px;padding:0 10px;margin-top:6px", onClick: function(){ go("account"); }}, "Change")));
+
+  root.append(h("div", {class: "two"}, h("div", {class: "main-col"}, itemsPanel, when, payPanel), h("div", {class: "side-col"}, summary)));
+  return root;
+}
+
+function orderRef(uid, id){ return S.db.doc("orders/" + uid + "/list/" + id); }
+
+function placeOrder(lines, t){
+  if (!S.db || !S.uid) { toast("Ordering isn't available in this view"); return; }
+  S.placing = true; render();
+  var id = orderId();
+  var p = S.profile;
+  var order = {
+    id: id, uid: S.uid,
+    items: lines.map(function(l){ return {productId: l.productId, name: l.name, unit: l.unit, category: l.category, price: l.price, qty: l.qty, line: l.line}; }),
+    subtotal: t.sub, deliveryFee: t.fee, total: t.total,
+    deliveryDate: S.deliveryDate, slot: S.slot,
+    payment: S.pay, paymentStatus: S.pay === "upi" ? "awaiting" : "cod", utr: "",
+    status: "placed",
+    customerName: p.name, phone: p.phone, altPhone: p.altPhone || "",
+    address: [p.house, p.building, p.street, p.area, p.city, p.district, p.state, p.pin].filter(Boolean).join(", "), landmark: p.landmark || "",
+    deliveryNote: p.deliveryNote || "",
+    createdAt: new Date().toISOString()
+  };
+  order.statusTimes = {placed: order.createdAt};
+  orderRef(S.uid, id).set(order).then(function(){
+    S.placing = false; S.cart = {}; saveCart();
+    if (S.pay === "upi") { S.payOrder = order; go("pay"); }
+    else { toast("Order placed for " + niceDate(order.deliveryDate)); go("orders"); }
+  }, function(e){
+    S.placing = false; render();
+    toast(e && e.code === "quota_exceeded" ? "The order book is full. Please contact DSR Dairy Farms." : "Couldn't place the order. Please try again.");
+  });
+}
+
+function upiParams(o){
+  var pa = S.settings.upiId || "";
+  var pn = S.settings.payeeName || "DSR Dairy Farms";
+  return "pa=" + encodeURIComponent(pa) + "&pn=" + encodeURIComponent(pn) + "&am=" + (Number(o.total) || 0).toFixed(2) + "&cu=INR&tn=" + encodeURIComponent("Order " + o.id);
+}
+
+function viewPay(){
+  var o = S.payOrder;
+  var root = h("div");
+  if (!o) { root.append(h("div", {class: "empty"}, "No payment in progress.")); return root; }
+  root.append(h("div", {class: "view-head"}, h("div", {}, h("h1", {}, "Pay " + rupees(o.total)), h("p", {}, "Order " + o.id + " is booked for " + niceDate(o.deliveryDate) + ", " + o.slot + ". Pay with any UPI app, then enter the transaction ID."))));
+  var upi = S.settings.upiId;
+  var panel = h("section", {class: "panel", style: "max-width:640px"});
+  if (!upi) {
+    panel.append(h("div", {class: "note"}, "DSR Dairy Farms hasn't added its UPI ID yet. Your order is saved; you can pay cash on delivery or come back here from My orders."));
+  } else {
+    var q = upiParams(o);
+    panel.append(
+      h("h2", {}, "1. Open your UPI app"),
+      h("div", {class: "appbtns"},
+        h("a", {class: "btn primary", href: "phonepe://pay?" + q}, "PhonePe"),
+        h("a", {class: "btn primary", href: "tez://upi/pay?" + q}, "Google Pay"),
+        h("a", {class: "btn primary", href: "paytmmp://pay?" + q}, "Paytm"),
+        h("a", {class: "btn ghost", href: "upi://pay?" + q}, "Other UPI app")),
+      h("p", {class: "small muted", style: "margin:0"}, "If the app doesn't open, pay manually to this UPI ID with the exact amount:"),
+      h("div", {class: "copyline"}, h("code", {text: upi}), h("button", {class: "btn ghost", type: "button", onClick: function(){ copyText(upi); }}, "Copy UPI ID")),
+      h("div", {class: "copyline"}, h("code", {class: "num", text: (Number(o.total) || 0).toFixed(2)}), h("button", {class: "btn ghost", type: "button", onClick: function(){ copyText((Number(o.total) || 0).toFixed(2)); }}, "Copy amount")));
+  }
+  var input = h("input", {id: "utr", type: "text", inputmode: "numeric", placeholder: "12-digit UPI reference / UTR", autocomplete: "off"});
+  panel.append(
+    h("h2", {style: "margin-top:8px"}, "2. Confirm your payment"),
+    h("label", {class: "field", for: "utr"}, "UPI transaction ID (UTR)", input),
+    h("div", {style: "display:flex;flex-wrap:wrap;gap:10px"},
+      h("button", {class: "btn primary", type: "button", onClick: function(){
+        var v = input.value.trim();
+        if (v.length < 6) { toast("Enter the transaction ID from your UPI app"); return; }
+        orderRef(o.uid, o.id).update({utr: v, paymentStatus: "verifying"}).then(function(){ toast("Thanks! We'll confirm your payment shortly."); S.payOrder = null; go("orders"); }, function(){ toast("Couldn't save. Please try again."); });
+      }}, "I've paid"),
+      h("button", {class: "btn ghost", type: "button", onClick: function(){
+        orderRef(o.uid, o.id).update({payment: "cod", paymentStatus: "cod"}).then(function(){ toast("Switched to cash on delivery"); S.payOrder = null; go("orders"); }, function(){ toast("Couldn't save. Please try again."); });
+      }}, "Pay cash on delivery instead")),
+    h("p", {class: "small muted", style: "margin:0"}, "DSR Dairy Farms checks each UPI payment against its bank statement before marking it paid."));
+  root.append(panel);
+  return root;
+}
+
+function payStatus(o){
+  if (o.status === "cancelled") return h("span", {class: "status st-bad"}, "Cancelled");
+  var m = {awaiting: ["Payment pending", "st-warn"], verifying: ["Payment being checked", "st-info"], paid: ["Paid", "st-good"], cod: ["Cash on delivery", "st-info"], failed: ["Payment not received", "st-bad"]}[o.paymentStatus] || ["—", "st-info"];
+  return h("span", {class: "status " + m[1]}, m[0]);
+}
+function delStatus(o){
+  if (o.status === "delivered") return h("span", {class: "status st-good"}, "Delivered");
+  if (o.status === "cancelled") return null;
+  return h("span", {class: "status st-info"}, stepLabel(o.status));
+}
+
+function viewOrders(){
+  var root = h("div");
+  root.append(h("div", {class: "view-head"}, h("div", {}, h("h1", {}, "My orders"), h("p", {}, "Upcoming pre-orders and everything you've ordered before."))));
+  if (!S.uid) { root.append(h("div", {class: "empty"}, "Sign in to claude.ai to see your orders.")); return root; }
+  if (!S.orders.length) { root.append(h("div", {class: "empty"}, h("p", {style: "margin:0 0 12px"}, "No orders yet."), h("button", {class: "btn primary", type: "button", onClick: function(){ go("shop"); }}, "Start shopping"))); return root; }
+  var today = ymd(new Date());
+  var upcoming = S.orders.filter(isActive);
+  var past = S.orders.filter(function(o){ return upcoming.indexOf(o) < 0; });
+  function block(title, list, withTracker){
+    if (!list.length) return null;
+    var wrap = h("section", {style: "display:flex;flex-direction:column;gap:12px;margin-bottom:24px"}, h("h2", {style: "font-size:20px"}, title));
+    list.forEach(function(o){
+      var canCancel = (o.status === "placed" || o.status === "confirmed") && o.deliveryDate > today;
+      var card = h("article", {class: "panel" + (withTracker ? " track-card" : ""), style: "gap:12px"},
+        h("div", {style: "display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center"},
+          h("div", {}, h("b", {text: niceDate(o.deliveryDate) + " · " + o.slot}), h("div", {class: "small muted", text: "Order " + o.id})),
+          h("div", {style: "display:flex;gap:6px;flex-wrap:wrap"}, delStatus(o), payStatus(o))),
+        withTracker ? tracker(o) : null,
+        h("div", {style: "display:flex;flex-wrap:wrap;gap:10px"}, (o.items || []).map(function(i){
+          return h("div", {style: "display:flex;align-items:center;gap:8px;min-width:0"}, smallPic(productById(i.productId), i.category), h("span", {class: "small"}, h("b", {text: i.qty + " × "}), i.name + " " + i.unit));
+        })),
+        h("div", {style: "display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"},
+          h("b", {class: "num", text: "Total " + rupees(o.total)}),
+          h("div", {style: "display:flex;flex-wrap:wrap;gap:8px"},
+            o.paymentStatus === "awaiting" && o.status === "placed" ? h("button", {class: "btn primary", type: "button", onClick: function(){ S.payOrder = o; go("pay"); }}, "Pay now") : null,
+            h("button", {class: "btn ghost", type: "button", onClick: function(){ repeatOrder(o); }}, "Order again"),
+            canCancel && S.confirmCancel !== o.id ? h("button", {class: "btn ghost", type: "button", onClick: function(){ S.confirmCancel = o.id; render(); }}, "Cancel") : null,
+            canCancel && S.confirmCancel === o.id ? h("button", {class: "btn danger", type: "button", onClick: function(){
+              orderRef(S.uid, o.id).update({status: "cancelled", statusTimes: {cancelled: new Date().toISOString()}}).then(function(){ toast("Order cancelled"); S.confirmCancel = null; }, function(){ toast("Couldn't cancel. Please try again."); });
+            }}, "Yes, cancel order") : null)));
+      wrap.append(card);
+    });
+    return wrap;
+  }
+  root.append(block("Track your orders", upcoming, true), block("Previous orders", past, false));
+  return root;
+}
+function repeatOrder(o){
+  var n = 0;
+  (o.items || []).forEach(function(i){ var p = productById(i.productId); if (p && p.available !== false) { S.cart[i.productId] = i.qty; n++; } });
+  saveCart(); toast(n ? "Added to cart at today's prices" : "Those items aren't available now"); go("cart");
+}
+
+function viewAccount(){
+  var root = h("div");
+  var p = S.profile || {};
+  root.append(h("div", {class: "view-head"}, h("div", {}, h("h1", {}, S.profile ? "My account" : "Register with DSR Dairy Farms"), h("p", {}, S.profile ? "Your details, delivery address and regular daily order." : "Register once with your full details and delivery address. We'll use them for every order."))));
+  if (!S.uid) { root.append(h("div", {class: "empty"}, "Sign in to claude.ai to register and order.")); return root; }
+  if (!S.profileLoaded) { root.append(h("div", {class: "empty"}, "Loading your details…")); return root; }
+
+  function lbl(text, req){ return [text, req ? h("span", {class: "req", "aria-hidden": "true"}, " *") : null]; }
+  function f(id, label, val, attrs, req){
+    var a = Object.assign({id: "f-" + id, name: id, value: val || "", required: !!req}, attrs || {});
+    return h("label", {class: "field", for: "f-" + id}, lbl(label, req), h("input", a));
+  }
+  function sel(id, label, val, options, req){
+    return h("label", {class: "field", for: "f-" + id}, lbl(label, req),
+      h("select", {id: "f-" + id, name: id, required: !!req}, [h("option", {value: ""}, "Select…")].concat(options.map(function(o){ return h("option", {value: o, selected: val === o}, o); }))));
+  }
+  var STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+  var note = h("textarea", {id: "f-deliveryNote", name: "deliveryNote", placeholder: "e.g. Ring the bell once, leave the packet in the bag on the gate"});
+  note.value = p.deliveryNote || "";
+  var form = h("form", {class: "panel", novalidate: true},
+    h("p", {class: "small muted", style: "margin:0"}, "Fields marked ", h("span", {class: "req"}, "*"), " are required."),
+    h("fieldset", {}, h("legend", {}, "Personal details"),
+      h("div", {class: "fields"},
+        f("name", "Full name", p.name, {autocomplete: "name"}, true),
+        f("phone", "Mobile number", p.phone, {type: "tel", inputmode: "numeric", placeholder: "10-digit mobile", autocomplete: "tel"}, true),
+        f("altPhone", "Alternate mobile", p.altPhone, {type: "tel", inputmode: "numeric", placeholder: "Optional"}),
+        f("email", "Email", p.email, {type: "email", autocomplete: "email", placeholder: "Optional, for bills"}),
+        sel("members", "People in the house", p.members, ["1", "2", "3", "4", "5", "6+"]))),
+    h("fieldset", {}, h("legend", {}, "Delivery address"),
+      h("div", {class: "fields"},
+        sel("addressType", "Address type", p.addressType || "Home", ["Home", "Office", "Shop", "Hostel / PG", "Other"], true),
+        f("house", "Flat / house no.", p.house, {placeholder: "e.g. 2-14/3, Flat 302"}, true),
+        f("building", "Building / apartment", p.building, {placeholder: "Optional"}),
+        f("street", "Street / colony", p.street, {}, true),
+        f("area", "Area / village", p.area, {}, true),
+        f("landmark", "Landmark", p.landmark, {placeholder: "Near temple, school…"}),
+        f("city", "City / town", p.city, {autocomplete: "address-level2"}, true),
+        f("district", "District", p.district, {}),
+        sel("state", "State", p.state, STATES, true),
+        f("pin", "PIN code", p.pin, {inputmode: "numeric", placeholder: "6 digits", autocomplete: "postal-code"}, true))),
+    h("fieldset", {}, h("legend", {}, "Delivery preferences"),
+      h("div", {class: "fields"},
+        sel("prefSlot", "Usual delivery time", p.prefSlot, SLOTS),
+        sel("prefPay", "Usual payment", p.prefPay, ["UPI (PhonePe / Google Pay / Paytm)", "Cash on delivery"])),
+      h("label", {class: "field", for: "f-deliveryNote"}, "Instructions for the delivery person", note)),
+    h("div", {}, h("button", {class: "btn primary", type: "submit"}, S.profile ? "Save details" : "Register")));
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var keys = ["name", "phone", "altPhone", "email", "members", "addressType", "house", "building", "street", "area", "landmark", "city", "district", "state", "pin", "prefSlot", "prefPay", "deliveryNote"];
+    var d = {}; keys.forEach(function(k){ d[k] = String(form.elements[k].value || "").trim(); });
+    var missing = [["name", "full name"], ["phone", "mobile number"], ["house", "house no."], ["street", "street"], ["area", "area"], ["city", "city"], ["state", "state"], ["pin", "PIN code"]].filter(function(m){ return !d[m[0]]; });
+    if (missing.length) { toast("Please fill in: " + missing.map(function(m){ return m[1]; }).join(", ")); var el = form.elements[missing[0][0]]; if (el) el.focus(); return; }
+    if (!/^[6-9]\d{9}$/.test(d.phone.replace(/\D/g, "").slice(-10))) { toast("Enter a valid 10-digit mobile number"); form.elements.phone.focus(); return; }
+    if (d.altPhone && !/^[6-9]\d{9}$/.test(d.altPhone.replace(/\D/g, "").slice(-10))) { toast("Alternate mobile should be 10 digits"); form.elements.altPhone.focus(); return; }
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { toast("Email looks wrong"); form.elements.email.focus(); return; }
+    if (!/^[1-9]\d{5}$/.test(d.pin)) { toast("PIN code should be 6 digits"); form.elements.pin.focus(); return; }
+    d.phone = d.phone.replace(/\D/g, "").slice(-10);
+    if (d.altPhone) d.altPhone = d.altPhone.replace(/\D/g, "").slice(-10);
+    var body = Object.assign({}, S.profile || {}, d, {uid: S.uid, updatedAt: new Date().toISOString()});
+    if (!body.createdAt) body.createdAt = body.updatedAt;
+    if (!body.regular) body.regular = {};
+    var first = !S.profile;
+    S.db.doc("customers/" + S.uid).set(body).then(function(){
+      toast(first ? "Registered! You can now place orders." : "Details saved");
+      if (first && cartCount()) go("cart");
+    }, function(){ toast("Couldn't save. Please try again."); });
+  });
+  root.append(h("div", {class: "two"}, h("div", {class: "main-col"}, form, S.profile ? regularPanel() : null)));
+  return root;
+}
+
+var regularDraft = null;
+function regularPanel(){
+  if (!regularDraft) regularDraft = Object.assign({}, (S.profile && S.profile.regular) || {});
+  var panel = h("section", {class: "panel"},
+    h("h2", {}, "My regular order"),
+    h("p", {class: "muted", style: "margin:0"}, "Set what you usually take each morning. One tap on the Shop page adds it to your cart for the next day."));
+  var any = false;
+  S.products.filter(function(p){ return p.available !== false; }).forEach(function(p){
+    var q = regularDraft[p.id] || 0;
+    any = true;
+    panel.append(h("div", {class: "line-item"},
+      smallPic(p),
+      h("div", {class: "li-main"}, h("b", {text: p.name + " · " + p.unit}), h("span", {class: "small muted num"}, rupees(p.price) + " each")),
+      h("div", {class: "stepper light"},
+        h("button", {type: "button", "aria-label": "Less " + p.name, onClick: function(){ if (q > 0) { if (q - 1) regularDraft[p.id] = q - 1; else delete regularDraft[p.id]; render(); } }, text: "−"}),
+        h("span", {class: "num", text: q}),
+        h("button", {type: "button", "aria-label": "More " + p.name, onClick: function(){ regularDraft[p.id] = q + 1; render(); }, text: "+"}))));
+  });
+  if (!any) panel.append(h("div", {class: "muted"}, "No products available yet."));
+  var daily = Object.keys(regularDraft).reduce(function(a, id){ var p = productById(id); return a + (p ? (Number(p.price) || 0) * regularDraft[id] : 0); }, 0);
+  panel.append(
+    h("div", {class: "sumrow num"}, h("b", {}, "Per morning"), h("b", {}, rupees(daily))),
+    h("div", {class: "small muted num"}, "About " + rupees(daily * 30) + " for 30 days at today's prices."),
+    h("div", {}, h("button", {class: "btn primary", type: "button", onClick: function(){
+      S.db.doc("customers/" + S.uid).update({regular: regularDraft, updatedAt: new Date().toISOString()}).then(function(){ toast("Regular order saved"); }, function(){ toast("Couldn't save. Please try again."); });
+    }}, "Save regular order")));
+  return panel;
+}
+
+/* ---------- owner panel ---------- */
+function viewAdmin(){
+  var root = h("div");
+  root.append(h("div", {class: "view-head"}, h("div", {}, h("h1", {}, "Owner panel"), h("p", {}, "Daily register, products and prices, customers and payment settings. Only you can see this."))));
+  var tabs = [["register", "Daily register"], ["products", "My menu & prices"],["customers", "Customers"], ["settings", "Settings"]];
+  root.append(h("div", {class: "chips", role: "group", "aria-label": "Owner sections"}, tabs.map(function(t){
+    return h("button", {class: "chip", type: "button", "aria-pressed": S.adminTab === t[0] ? "true" : "false", onClick: function(){
+      S.adminTab = t[0];
+      if (t[0] === "register" && !S.register) loadRegister();
+      if (t[0] === "customers" && !S.customers) loadCustomers();
+      render();
+    }, text: t[1]});
+  })));
+  if (S.adminTab === "register") root.append(adminRegister());
+  else if (S.adminTab === "products") root.append(adminProducts());
+  else if (S.adminTab === "customers") root.append(adminCustomers());
+  else root.append(adminSettings());
+  return root;
+}
+
+function loadCustomers(){
+  if (!S.db) return Promise.resolve([]);
+  return S.db.collection("customers").get().then(function(snap){
+    S.customers = snap.docs.map(function(d){ return Object.assign({uid: d.id}, d.data()); });
+    if (S.view === "admin") render();
+    return S.customers;
+  }, function(){ S.customers = []; render(); return []; });
+}
+function loadRegister(){
+  if (!S.db) return;
+  if (!S.regDate) S.regDate = dateOptions()[0];
+  S.regLoading = true;
+  var date = S.regDate;
+  loadCustomers().then(function(custs){
+    return Promise.all(custs.map(function(c){
+      return S.db.collection("orders/" + c.uid + "/list").where("deliveryDate", "==", date).get().then(function(s){ return s.docs.map(function(d){ return d.data(); }); }, function(){ return []; });
+    }));
+  }).then(function(groups){
+    if (date !== S.regDate) return;
+    var all = [].concat.apply([], groups || []);
+    all.sort(function(a, b){ return (a.slot || "").localeCompare(b.slot || "") || (a.area || a.address || "").localeCompare(b.address || ""); });
+    S.register = all; S.regLoading = false; render();
+  });
+}
+
+function adminRegister(){
+  var root = h("div", {style: "display:flex;flex-direction:column;gap:16px"});
+  var dateInput = h("input", {id: "regdate", type: "date", value: S.regDate || dateOptions()[0]});
+  dateInput.addEventListener("change", function(){ S.regDate = dateInput.value; S.register = null; loadRegister(); render(); });
+  root.append(h("div", {style: "display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end"},
+    h("label", {class: "field", for: "regdate", style: "max-width:220px"}, "Delivery date", dateInput),
+    h("button", {class: "btn ghost", type: "button", onClick: function(){ S.register = null; loadRegister(); render(); }}, "Refresh"),
+    h("span", {class: "muted small", text: S.regDate ? niceDate(S.regDate) : ""})));
+  if (S.regLoading || !S.register) { root.append(h("div", {class: "empty"}, "Loading orders…")); return root; }
+  var live = S.register.filter(function(o){ return o.status !== "cancelled"; });
+  if (!S.register.length) { root.append(h("div", {class: "empty"}, "No orders for this date yet.")); return root; }
+
+  var prep = {};
+  live.forEach(function(o){ (o.items || []).forEach(function(i){ var k = i.name + " " + i.unit; prep[k] = (prep[k] || 0) + i.qty; }); });
+  var collected = live.filter(function(o){ return o.paymentStatus === "paid"; }).reduce(function(a, o){ return a + (Number(o.total) || 0); }, 0);
+  var cod = live.filter(function(o){ return o.payment === "cod" && o.paymentStatus !== "paid"; }).reduce(function(a, o){ return a + (Number(o.total) || 0); }, 0);
+  var value = live.reduce(function(a, o){ return a + (Number(o.total) || 0); }, 0);
+  root.append(h("section", {class: "panel"},
+    h("h2", {}, "To prepare"),
+    h("div", {class: "prep"}, Object.keys(prep).sort().map(function(k){ return h("div", {}, h("b", {class: "num", text: prep[k]}), h("span", {class: "small", text: k})); })),
+    h("div", {class: "small muted num"}, live.length + " orders · total " + rupees(value) + " · paid online " + rupees(collected) + " · cash to collect " + rupees(cod))));
+
+  var rows = S.register.map(function(o){
+    var ref = orderRef(o.uid, o.id);
+    function upd(data, msg){ ref.update(data).then(function(){
+      var st = Object.assign({}, o.statusTimes || {}, data.statusTimes || {});
+      Object.assign(o, data); o.statusTimes = st; toast(msg); render();
+    }, function(){ toast("Couldn't update. Please try again."); }); }
+    return h("tr", {},
+      h("td", {}, h("b", {text: o.customerName}), h("div", {class: "small muted", text: o.phone + (o.altPhone ? " / " + o.altPhone : "")}), h("div", {class: "small", text: o.address}), o.landmark ? h("div", {class: "small muted", text: "Near " + o.landmark}) : null, o.deliveryNote ? h("div", {class: "small", style: "color:var(--warn)", text: "Note: " + o.deliveryNote}) : null),
+      h("td", {class: "small", text: o.slot}),
+      h("td", {class: "small"}, (o.items || []).map(function(i){ return h("div", {text: i.qty + " × " + i.name + " " + i.unit}); })),
+      h("td", {class: "num"}, h("b", {text: rupees(o.total)})),
+      h("td", {}, payStatus(o), o.utr ? h("div", {class: "small muted", text: "UTR " + o.utr}) : null),
+      h("td", {}, h("div", {style: "display:flex;flex-direction:column;gap:6px"},
+        o.status === "cancelled" ? h("span", {class: "status st-bad"}, "Cancelled by customer") : (function(){
+          var s = h("select", {"aria-label": "Order status for " + o.customerName, style: "min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 8px;font-weight:600"},
+            STEPS.concat([["cancelled", "Cancelled"]]).map(function(st){ return h("option", {value: st[0], selected: (o.status || "placed") === st[0]}, st[1]); }));
+          s.addEventListener("change", function(){ var v = s.value; var t = {}; t[v] = new Date().toISOString(); upd({status: v, statusTimes: t}, "Status: " + stepLabel(v)); });
+          return s;
+        })(),
+        o.status !== "cancelled" && o.status !== "delivered" ? h("button", {class: "btn soft", type: "button", onClick: function(){
+          var i = stepIndex(o.status); var nx = STEPS[Math.min(i + 1, STEPS.length - 1)][0]; var t = {}; t[nx] = new Date().toISOString();
+          upd({status: nx, statusTimes: t}, "Status: " + stepLabel(nx));
+        }}, "Next: " + STEPS[Math.min(stepIndex(o.status) + 1, STEPS.length - 1)][1]) : null,
+        o.status !== "cancelled" && o.paymentStatus !== "paid" ? h("button", {class: "btn ghost", type: "button", onClick: function(){ upd({paymentStatus: "paid"}, "Marked paid"); }}, o.payment === "cod" ? "Cash received" : "Payment received") : null,
+        o.paymentStatus === "verifying" ? h("button", {class: "btn ghost", type: "button", onClick: function(){ upd({paymentStatus: "failed"}, "Marked not received"); }}, "Not received") : null)));
+  });
+  root.append(h("div", {class: "tablebox"}, h("table", {},
+    h("thead", {}, h("tr", {}, ["Customer", "Slot", "Items", "Amount", "Payment", "Actions"].map(function(x){ return h("th", {scope: "col", text: x}); }))),
+    h("tbody", {}, rows))));
+  return root;
+}
+
+var CATS = ["Milk", "Curd", "Paneer", "Ghee", "Butter", "Buttermilk", "Sweets", "Other"];
+function adminProducts(){
+  var root = h("div", {style: "display:flex;flex-direction:column;gap:16px"});
+  root.append(h("div", {class: "note info"}, "This is your menu. Add a new item in the last row, change a name, pack size or price and press Save on that row, or untick \"On sale\" when an item runs out. Customers see changes straight away; orders already placed keep their old price."));
+  var body = h("tbody");
+  S.products.forEach(function(p){ body.append(productRow(p)); });
+  body.append(productRow(null));
+  root.append(h("div", {class: "tablebox"}, h("table", {},
+    h("thead", {}, h("tr", {}, ["Photo", "Product", "Pack size", "Category", "Price (₹)", "Description", "On sale", ""].map(function(x){ return h("th", {scope: "col", text: x}); }))),
+    body)));
+  return root;
+}
+function productRow(p){
+  var isNew = !p; p = p || {name: "", unit: "", category: "Milk", price: "", note: "", available: true};
+  var key = isNew ? "new" : p.id;
+  var name = h("input", {value: p.name, "aria-label": "Product name", placeholder: isNew ? "New product name" : ""});
+  var unit = h("input", {value: p.unit, "aria-label": "Pack size", placeholder: "1 L / 500 g", style: "min-width:90px"});
+  var cat = h("select", {"aria-label": "Category", style: "min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 8px"}, CATS.map(function(c){ return h("option", {value: c, selected: (p.category || "Other") === c}, c); }));
+  var price = h("input", {value: p.price, type: "number", min: "0", step: "0.5", "aria-label": "Price in rupees", style: "min-width:90px"});
+  var note = h("input", {value: p.note || "", "aria-label": "Description", placeholder: "Short description"});
+  var avail = h("input", {type: "checkbox", "aria-label": "On sale", checked: p.available !== false, style: "width:22px;height:22px;min-width:0"});
+  var actions = h("div", {style: "display:flex;gap:6px;flex-wrap:wrap"},
+    h("button", {class: "btn primary", type: "button", onClick: function(){
+      var n = name.value.trim(), pr = Number(price.value);
+      if (!n || !unit.value.trim()) { toast("Enter a name and pack size"); return; }
+      if (!(pr > 0)) { toast("Enter a price above 0"); return; }
+      var id = isNew ? (n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item") + "-" + Math.random().toString(36).slice(2, 6) : p.id;
+      var data = {name: n, unit: unit.value.trim(), category: cat.value, price: pr, note: note.value.trim(), available: avail.checked, image: isNew ? "" : (p.image || ""), order: isNew ? (S.products.length + 1) * 10 : (p.order || 0)};
+      S.db.doc("products/" + id).set(data).then(function(){ toast(isNew ? "Product added" : "Saved " + n); }, function(){ toast("Couldn't save. Please try again."); });
+    }}, isNew ? "Add" : "Save"),
+    !isNew && S.confirmDelete !== key ? h("button", {class: "btn ghost", type: "button", onClick: function(){ S.confirmDelete = key; render(); }}, "Delete") : null,
+    !isNew && S.confirmDelete === key ? h("button", {class: "btn danger", type: "button", onClick: function(){
+      S.db.doc("products/" + p.id).delete().then(function(){ toast("Deleted " + p.name); S.confirmDelete = null; }, function(){ toast("Couldn't delete."); });
+    }}, "Confirm delete") : null);
+  var picCell = h("div", {style: "display:flex;align-items:center;gap:8px;min-width:150px"});
+  var th = h("div", {class: "thumb"}); pictureInto(th, isNew ? {category: cat.value} : p, false); picCell.append(th);
+  if (!isNew && S.assets) {
+    var fileIn = h("input", {type: "file", accept: "image/png,image/jpeg,image/webp", id: "pic-" + key, style: "position:absolute;width:1px;height:1px;opacity:0"});
+    fileIn.addEventListener("change", function(){
+      var file = fileIn.files && fileIn.files[0]; if (!file) return;
+      if (file.size > 8 * 1024 * 1024) { toast("Photo is too big. Use one under 8 MB."); return; }
+      toast("Uploading photo…");
+      S.assets.upload(file).then(function(r){
+        return S.db.doc("products/" + p.id).update({image: r.id});
+      }).then(function(){ toast("Photo added to " + p.name); }, function(e){
+        toast(e && e.code === "unsupported_type" ? "Use a JPG, PNG or WebP photo" : e && e.code === "too_large" ? "Photo is too big" : "Couldn't upload the photo. Please try again.");
+      });
+    });
+    picCell.append(h("label", {class: "btn ghost", for: "pic-" + key, style: "min-height:40px;padding:0 10px;font-size:13px"}, validAsset(p.image) ? "Change photo" : "Add photo"), fileIn);
+    if (validAsset(p.image)) picCell.append(h("button", {class: "btn ghost", type: "button", style: "min-height:40px;padding:0 10px;font-size:13px", onClick: function(){
+      S.db.doc("products/" + p.id).update({image: ""}).then(function(){ toast("Photo removed"); }, function(){ toast("Couldn't remove the photo."); });
+    }}, "Remove"));
+  }
+  return h("tr", {}, h("td", {}, picCell), h("td", {}, name), h("td", {}, unit), h("td", {}, cat), h("td", {}, price), h("td", {}, note), h("td", {}, avail), h("td", {}, actions));
+}
+
+function adminCustomers(){
+  var root = h("div", {style: "display:flex;flex-direction:column;gap:16px"});
+  root.append(h("div", {}, h("button", {class: "btn ghost", type: "button", onClick: function(){ S.customers = null; loadCustomers(); render(); }}, "Refresh")));
+  if (!S.customers) { root.append(h("div", {class: "empty"}, "Loading customers…")); return root; }
+  if (!S.customers.length) { root.append(h("div", {class: "empty"}, "No customers have registered yet.")); return root; }
+  root.append(h("p", {class: "muted", style: "margin:0"}, S.customers.length + " registered customers"));
+  root.append(h("div", {class: "tablebox"}, h("table", {},
+    h("thead", {}, h("tr", {}, ["Name", "Contact", "Address", "Preferences", "Regular order", "Since"].map(function(x){ return h("th", {scope: "col", text: x}); }))),
+    h("tbody", {}, S.customers.map(function(c){
+      var reg = c.regular || {};
+      return h("tr", {},
+        h("td", {}, h("b", {text: c.name}), c.members ? h("div", {class: "small muted", text: c.members + " in house"}) : null),
+        h("td", {class: "small num"}, h("div", {text: c.phone}), c.altPhone ? h("div", {class: "muted", text: "Alt: " + c.altPhone}) : null, c.email ? h("div", {class: "muted", text: c.email}) : null),
+        h("td", {class: "small"}, c.addressType ? h("span", {class: "status st-info", style: "margin-bottom:4px"}, c.addressType) : null, h("div", {text: [c.house, c.building, c.street, c.area, c.city, c.district, c.state, c.pin].filter(Boolean).join(", ")}), c.landmark ? h("div", {class: "muted", text: "Near " + c.landmark}) : null),
+        h("td", {class: "small"}, c.prefSlot ? h("div", {text: c.prefSlot}) : null, c.prefPay ? h("div", {text: c.prefPay}) : null, c.deliveryNote ? h("div", {class: "muted", text: c.deliveryNote}) : null, !c.prefSlot && !c.prefPay && !c.deliveryNote ? h("span", {class: "muted"}, "—") : null),
+        h("td", {class: "small"}, Object.keys(reg).length ? Object.keys(reg).map(function(id){ var p = productById(id); return h("div", {text: reg[id] + " × " + (p ? p.name + " " + p.unit : "removed item")}); }) : h("span", {class: "muted"}, "—")),
+        h("td", {class: "small muted", text: c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-IN") : ""}));
+    })))));
+  return root;
+}
+
+function adminSettings(){
+  var s = S.settings;
+  function f(id, label, val, attrs, help){
+    return h("label", {class: "field", for: "s-" + id}, label, h("input", Object.assign({id: "s-" + id, name: id, value: val == null ? "" : val}, attrs || {})), help ? h("span", {class: "small muted", style: "font-weight:400", text: help}) : null);
+  }
+  var form = h("form", {class: "panel", style: "max-width:720px", novalidate: true},
+    h("h2", {}, "Payments & delivery"),
+    h("div", {class: "fields"},
+      f("upiId", "Your UPI ID", s.upiId, {placeholder: "yourname@okaxis", autocomplete: "off"}, "Customers pay to this ID from PhonePe, Google Pay or Paytm."),
+      f("payeeName", "Name shown in UPI apps", s.payeeName || "DSR Dairy Farms", {}),
+      f("deliveryFee", "Delivery fee (₹)", s.deliveryFee == null ? 0 : s.deliveryFee, {type: "number", min: "0", step: "1"}),
+      f("freeAbove", "Free delivery above (₹)", s.freeAbove == null ? 0 : s.freeAbove, {type: "number", min: "0", step: "1"}, "0 means never free."),
+      f("cutoff", "Next-day order cut-off", s.cutoff || "21:00", {type: "time"}, "Orders after this time go to the day after tomorrow.")),
+    h("div", {}, h("button", {class: "btn primary", type: "submit"}, "Save settings")));
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var upi = form.elements.upiId.value.trim();
+    if (upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) { toast("UPI ID looks wrong. It should look like name@bank"); return; }
+    var data = {upiId: upi, payeeName: form.elements.payeeName.value.trim() || "DSR Dairy Farms", deliveryFee: Math.max(0, Number(form.elements.deliveryFee.value) || 0), freeAbove: Math.max(0, Number(form.elements.freeAbove.value) || 0), cutoff: form.elements.cutoff.value || "21:00"};
+    S.db.doc("settings/store").set(data).then(function(){ toast("Settings saved"); }, function(){ toast("Couldn't save settings."); });
+  });
+  return form;
+}
+
+/* ---------- boot ---------- */
+render();
+var claudeApi = window.claude;
+if (!claudeApi || !claudeApi.use) { S.dbMissing = true; S.productsLoaded = true; render(); return; }
+Promise.all([claudeApi.use("db"), claudeApi.use("user"), claudeApi.use("assets")]).then(function(r){
+  var db = r[0], user = r[1];
+  S.db = db; S.user = user; S.assets = r[2];
+  if (!db) { S.dbMissing = true; S.productsLoaded = true; render(); return; }
+  db.collection("products").orderBy("order").onSnapshot(function(snap){
+    S.products = snap.docs.map(function(d){ return Object.assign({id: d.id}, d.data()); });
+    S.productsLoaded = true; render();
+  }, function(){ S.productsLoaded = true; render(); });
+  db.doc("settings/store").onSnapshot(function(snap){ S.settings = snap.exists ? snap.data() : {}; render(); }, function(){});
+  if (!user) { S.profileLoaded = true; render(); return; }
+  Promise.all([user.id(), user.isOwner(), user.canEdit()]).then(function(v){
+    S.uid = v[0]; S.isAdmin = !!(v[1] || v[2]);
+    render();
+    if (!S.uid) { S.profileLoaded = true; render(); return; }
+    db.doc("customers/" + S.uid).onSnapshot(function(snap){
+      S.profile = snap.exists ? snap.data() : null; S.profileLoaded = true;
+      if (S.profile && regularDraft === null) regularDraft = Object.assign({}, S.profile.regular || {});
+      render();
+    }, function(){ S.profileLoaded = true; render(); });
+    db.collection("orders/" + S.uid + "/list").orderBy("createdAt", "desc").limit(100).onSnapshot(function(snap){
+      S.orders = snap.docs.map(function(d){ return d.data(); });
+      if (S.payOrder) { var cur = S.orders.filter(function(o){ return o.id === S.payOrder.id; })[0]; if (cur) S.payOrder = cur; }
+      if (S.view !== "account") render(); else renderTabs();
+    }, function(){});
+  });
+});
+})();
+</script>
+
+</body></html>
